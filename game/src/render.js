@@ -118,7 +118,9 @@ export function battleHtml(state, dealtTurn) {
   const hand = state.hand.map((id, i) => {
     const rot = (i - (n - 1) / 2) * 4.5; const lift = Math.abs(i - (n - 1) / 2) * 5;
     const afford = CARDS[id].cost <= state.energy;
-    return cardHtml(id, { key: i + 1, cls: afford ? '' : 'unaffordable',
+    const completes = afford && !state.resonated[CARDS[id].suit]
+      && (state.suitCounts[CARDS[id].suit] || 0) === state.resonanceNeed - 1;
+    return cardHtml(id, { key: i + 1, cls: `${afford ? '' : 'unaffordable'} ${completes ? 'resonant-next' : ''}`,
       attrs: `data-hand="${i}"`, styleExtra: `transform:rotate(${rot}deg) translateY(${lift}px);animation-delay:${i * 0.06}s` });
   }).join('');
   const gems = Array.from({ length: Math.max(state.maxEnergy, state.energy) }, (_, i) =>
